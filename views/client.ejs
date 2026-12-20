@@ -1,0 +1,1 @@
+<h1>Muraho <%= user.name %></h1><p>Telephone: <%= user.phone %></p><h2>Idette ryawe</h2><% myDebts.forEach(d=>{ %><p><%= d.customer %> - <%= d.amount %> FBu - <%= d.status||'' %></p><% }) %><% if(myDebts.length===0){ %><p>Nta dette ufise.</p><% } %><h2>Ibyo waguze</h2><% mySales.forEach(s=>{ %><p><%= JSON.stringify(s) %></p><% }) %><p><a href='/logout'>Sohoka</a></p>
