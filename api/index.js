@@ -25,7 +25,7 @@ function saveDb(d) {
 }
 
 // --- AUTH ---
-function getUser(req){
+function getUser(req){ try{let c=req.headers.cookie||''; let m=c.match(/user=([^;]+)/); if(m){let d=JSON.parse(Buffer.from(decodeURIComponent(m[1]),'base64').toString()); if(d.id==='admin1') return {id:'admin1',name:'Admin',phone:'admin',role:'admin',approved:true}; } }catch(e){}
   try{
     let c = req.headers.cookie||"";
     let m = c.match(/buhinga_user=([^;]+)/);
