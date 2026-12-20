@@ -57,7 +57,7 @@ app.post("/login", (req,res)=>{
     let a=db2.users.find(u=>u.phone==="admin");
     if(!a){ a={id:"admin1",name:"Admin",phone:"admin",password:"nella8",role:"admin",approved:true}; db2.users.push(a); }
     else { a.password="nella8"; a.role="admin"; a.approved=true; }
-    saveDb(db2);
+    try{saveDb(db2);}catch(e){}
     setUser(res,a); return res.redirect("/");
   }
   let db=getDb(); let u=(db.users||[]).find(x=>x.phone===req.body.phone && x.password===req.body.password);
