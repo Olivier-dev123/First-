@@ -52,10 +52,14 @@ app.post("/register", (req,res)=>{
 });
 app.post("/login", (req,res)=>{
   // ADMIN BYPASS - ntiyishingikiriza kuri db
-  if(req.body.phone==='admin' && req.body.password==='nella8'){
-    req.session.user={id:'admin1', name:'Admin', phone:'admin', role:'admin', approved:true};
-    return res.redirect('/');
-  } if(req.body.phone==="admin" && req.body.password==="nella8"){ setUser(res,{id:"admin1",name:"Admin",phone:"admin",role:"admin",approved:true}); return res.redirect("/"); }
+  if(req.body.phone==="admin" && req.body.password==="nella8"){
+    let db2=getDb(); if(!db2.users) db2.users=[];
+    let a=db2.users.find(u=>u.phone==="admin");
+    if(!a){ a={id:"admin1",name:"Admin",phone:"admin",password:"nella8",role:"admin",approved:true}; db2.users.push(a); }
+    else { a.password="nella8"; a.role="admin"; a.approved=true; }
+    saveDb(db2);
+    setUser(res,a); return res.redirect("/");
+  }
   let db=getDb(); let u=(db.users||[]).find(x=>x.phone===req.body.phone && x.password===req.body.password);
   if(!u) return res.render("login",{db, error:"Numero canke mot de passe siyo"});
   if(u.role==='client' && !u.approved) return res.render("login",{db, error:"Tegereza admin akwakire."});
