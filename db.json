@@ -1,0 +1,102 @@
+{
+  "products": [
+    {
+      "id": "2",
+      "name": "Inkoko",
+      "price": 25000,
+      "stock": 0
+    },
+    {
+      "id": "3",
+      "name": "Ifu",
+      "price": 5000,
+      "stock": 100
+    },
+    {
+      "id": "4",
+      "name": "Amavuta",
+      "price": 8000,
+      "stock": 40
+    },
+    {
+      "id": "5",
+      "name": "Isukari",
+      "price": 6000,
+      "stock": 60
+    },
+    {
+      "id": "1791357845531",
+      "name": "Ifi",
+      "price": 20000,
+      "stock": 1000
+    },
+    {
+      "id": "1791361371984",
+      "name": "Amavoka",
+      "price": 1000,
+      "stock": 480
+    }
+  ],
+  "customers": [
+    {
+      "id": "1791357877742",
+      "name": "Ndayishimiye olivier",
+      "phone": "62174517"
+    },
+    {
+      "id": "1791361586204",
+      "name": "KWIZERA THIERRY",
+      "phone": "72177217"
+    },
+    {
+      "id": "1791361673767",
+      "name": "ARAKAZA Emery",
+      "phone": "57345678"
+    }
+  ],
+  "sales": [
+    {
+      "id": "1791361614807",
+      "customer": "KWIZERA THIERRY",
+      "product": "Amavoka",
+      "qty": 20,
+      "total": 20000,
+      "paid": 20000,
+      "reste": 0,
+      "date": "2026-10-07"
+    },
+    {
+      "id": "1791361651884",
+      "customer": "Ndayishimiye olivier",
+      "product": "Inkoko",
+      "qty": 8,
+      "total": 200000,
+      "paid": 200000,
+      "reste": 0,
+      "date": "2026-10-07"
+    },
+    {
+      "id": "1791361698429",
+      "customer": "ARAKAZA Emery",
+      "product": "Inkoko",
+      "qty": 12,
+      "total": 300000,
+      "paid": 200000,
+      "reste": 100000,
+      "date": "2026-10-07"
+    }
+  ],
+  "debts": [
+    {
+      "id": "1791361698429",
+      "customer": "ARAKAZA Emery",
+      "product": "Inkoko",
+      "qty": 12,
+      "total": 300000,
+      "paid": 200000,
+      "reste": 100000,
+      "date": "2026-10-07",
+      "status": "impayé"
+    }
+  ]
+}

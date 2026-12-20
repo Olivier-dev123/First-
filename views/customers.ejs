@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#f5f7f6;max-width:500px;margin:auto}.h{background:white;padding:14px;display:flex;gap:12px;position:sticky;top:0;border-bottom:1px solid #eee}.c{background:white;border-radius:16px;margin:12px;padding:16px;border:1px solid #f1f5f9}.i{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px}.b{background:#0f172a;color:white;border:none;padding:12px;border-radius:12px;font-weight:800;width:100%}</style></head><body>
+<div class="h"><a href="/" style="text-decoration:none">←</a><b>Clients (<%= db.customers.length %>)</b></div>
+<div class="c">
+<b style="font-size:11px">+ NOUVEAU CLIENT</b>
+<input id="n" class="i" placeholder="Nom - ex: Jean" style="margin-top:8px">
+<input id="p" class="i" placeholder="Téléphone - ex: 79 123 456">
+<button class="b" onclick="addC()">Enregistrer Client</button>
+<div id="msg" style="font-size:12px;margin-top:6px"></div>
+</div>
+<div class="c">
+<input id="search" class="i" placeholder="🔍 Recherche client..." oninput="filtrer(this.value)">
+<div id="list">
+<% db.customers.forEach(c=>{ %>
+<div class="cl" style="padding:10px 0;border-bottom:1px solid #f8fafc;display:flex;justify-content:space-between"><div><b><%= c.name %></b><div style="font-size:11px;color:#94a3b8"><%= c.phone||'Pas de tel' %></div></div><span style="font-size:11px;background:#f0fdf4;color:#16a34a;padding:4px 8px;border-radius:20px">Client</span></div>
+<% }) %>
+</div>
+</div>
+<script>
+async function addC(){let name=document.getElementById('n').value.trim();let phone=document.getElementById('p').value.trim();if(!name)return alert('Nom requis');let r=await fetch('/api/customers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone})});let j=await r.json();if(j.ok){document.getElementById('msg').innerHTML='<span style="color:green">✓ '+name+' enregistré!</span>';setTimeout(()=>location.reload(),600)}}
+function filtrer(q){q=q.toLowerCase();document.querySelectorAll('.cl').forEach(el=>{el.style.display=el.textContent.toLowerCase().includes(q)?'flex':'none'})}
+</script>
+</body></html>

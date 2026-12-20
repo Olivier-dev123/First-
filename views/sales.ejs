@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#f5f7f6;max-width:500px;margin:auto}.h{background:white;padding:14px;display:flex;gap:12px;position:sticky;top:0}.c{background:white;border-radius:16px;margin:12px;padding:16px}.i{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px}.b{background:#0f172a;color:white;border:none;padding:12px;border-radius:12px;width:100%;font-weight:800}.box{position:relative}.res{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid #e2e8f0;border-radius:12px;max-height:150px;overflow:auto;z-index:20;display:none}.ri{padding:10px;border-bottom:1px solid #f8fafc;cursor:pointer}</style></head><body>
+<div class="h"><a href="/" style="text-decoration:none">←</a><b>Vente</b></div>
+<div class="c">
+<div class="box"><input id="cs" class="i" placeholder="🔍 Client - tapez nom" oninput="sC(this.value)" onfocus="sC(this.value)"><div id="res" class="res"></div></div>
+<div id="sel" style="margin-bottom:8px"></div>
+<select id="prod" class="i"><option value="">Produit</option><% db.products.forEach(p=>{ %><option value="<%= p.name %>"><%= p.name %> - <%= p.stock %> - <%= p.price %> FBu</option><% }) %></select>
+<div style="display:flex;gap:8px"><input id="qty" class="i" type="number" value="1" placeholder="Qté"><input id="paid" class="i" type="number" placeholder="Payé (0=dette)"></div>
+<div id="tot" style="background:#0f172a;color:white;padding:10px;border-radius:10px;text-align:center;font-weight:800">Total: 0</div>
+<button class="b" style="margin-top:8px" onclick="sell()">Vendre</button><div id="msg" style="font-size:12px;margin-top:6px"></div>
+</div>
+<script>
+const customers=<%- JSON.stringify(db.customers) %>;const products=<%- JSON.stringify(db.products) %>;
+function sC(q){let r=document.getElementById('res');let f=q?customers.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())).slice(0,8):customers.slice(0,8);r.innerHTML=f.map(c=>`<div class="ri" onclick="pick('${c.name}')">${c.name} - ${c.phone||''}</div>`).join('')+`<div class="ri" style="color:green;font-weight:800" onclick="pick(document.getElementById('cs').value)">+ Nouveau: "${document.getElementById('cs').value}"</div>`;r.style.display='block';}
+function pick(n){if(!n.trim())return;document.getElementById('cs').value=n.trim();document.getElementById('sel').innerHTML='<span style="background:#0f172a;color:white;padding:4px 10px;border-radius:20px;font-size:11px">✓ '+n.trim()+'</span>';document.getElementById('res').style.display='none';calc();}
+function calc(){let pn=document.getElementById('prod').value;let q=parseInt(document.getElementById('qty').value||1);let paid=parseInt(document.getElementById('paid').value||0);let p=products.find(x=>x.name===pn);if(p){let tot=p.price*q;document.getElementById('tot').textContent=`Total: ${tot.toLocaleString()} | Payé: ${paid.toLocaleString()} | Reste: ${(tot-paid).toLocaleString()} FBu`;}}
+document.getElementById('prod').addEventListener('change',calc);document.getElementById('qty').addEventListener('input',calc);document.getElementById('paid').addEventListener('input',calc);
+async function sell(){let cu=document.getElementById('cs').value.trim();let pr=document.getElementById('prod').value;let q=document.getElementById('qty').value||1;let paid=document.getElementById('paid').value||0;let m=document.getElementById('msg');if(!cu||!pr){m.innerHTML='<span style="color:red">Client & produit requis</span>';return;}let r=await fetch('/api/sell',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:cu,product:pr,qty:q,paid})});let j=await r.json();if(j.ok){m.innerHTML='<span style="color:green">✓ Vendu!</span>';setTimeout(()=>location.reload(),800);}else{m.innerHTML='<span style="color:red">'+j.msg+'</span>';}}
+document.addEventListener('click',e=>{if(!e.target.closest('.box'))document.getElementById('res').style.display='none'});
+</script>
+</body></html>

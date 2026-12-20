@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#f5f7f6;max-width:500px;margin:auto}.h{background:white;padding:14px;display:flex;gap:12px;position:sticky;top:0;border-bottom:1px solid #eee}.c{background:white;border-radius:16px;margin:12px;padding:16px;border:1px solid #f1f5f9}.i{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px}.b{background:#0f172a;color:white;border:none;padding:12px;border-radius:12px;width:100%;font-weight:800}.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}.modalBox{background:white;border-radius:20px;padding:20px;width:100%;max-width:380px}</style></head><body>
+<div class="h"><a href="/" style="text-decoration:none">←</a><b>Produits - Stock Manager</b></div>
+
+<div class="c">
+<b style="font-size:11px;letter-spacing:1px">+ AJOUTER PRODUIT</b>
+<input id="n" class="i" placeholder="Nom - ex: Amagi" style="margin-top:10px">
+<div style="display:flex;gap:8px"><input id="pr" class="i" type="number" placeholder="Prix FBu"><input id="st" class="i" type="number" placeholder="Stock Qté"></div>
+<button class="b" onclick="addP()">➕ Ajouter</button>
+</div>
+
+<div class="c">
+<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:12px">STOCK ACTUEL (<%= db.products.length %>)</b><span style="font-size:11px;color:#64748b">Total: <%= db.products.reduce((a,b)=>a+b.stock,0) %> pcs</span></div>
+<% db.products.forEach(p=>{ %>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f8fafc">
+<div><b style="font-size:14px"><%= p.name %></b><div style="font-size:11px;color:#94a3b8"><%= p.stock %> pcs • <%= p.price.toLocaleString() %> FBu • Valeur: <%= (p.price*p.stock).toLocaleString() %> FBu</div></div>
+<div style="display:flex;gap:6px">
+<button onclick="openEdit('<%= p.id %>','<%= p.name %>','<%= p.price %>','<%= p.stock %>')" style="background:#f1f5f9;border:none;width:34px;height:34px;border-radius:10px">✏️</button>
+<button onclick="delP('<%= p.id %>')" style="background:#fef2f2;color:#ef4444;border:none;width:34px;height:34px;border-radius:10px;font-weight:800">X</button>
+</div>
+</div>
+<% }) %>
+</div>
+
+<div id="modal" class="modal"><div class="modalBox">
+<b>✏️ Modifier Produit</b>
+<input id="e_id" type="hidden">
+<input id="e_name" class="i" placeholder="Nom" style="margin-top:12px">
+<input id="e_price" class="i" type="number" placeholder="Prix">
+<input id="e_stock" class="i" type="number" placeholder="Stock">
+<div style="display:flex;gap:8px;margin-top:10px"><button onclick="closeModal()" style="flex:1;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:white">Annuler</button><button onclick="saveEdit()" style="flex:1;padding:12px;border:none;border-radius:12px;background:#0f172a;color:white;font-weight:800">💾 Enregistrer</button></div>
+</div></div>
+
+<script>
+async function addP(){let name=document.getElementById('n').value.trim();let price=document.getElementById('pr').value;let stock=document.getElementById('st').value;if(!name||!price)return alert('Nom & prix requis');await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,price,stock})});location.reload();}
+async function delP(id){if(!confirm('Gukuramwo iyi produit?'))return;await fetch('/api/products/'+id,{method:'DELETE'});location.reload();}
+function openEdit(id,name,price,stock){document.getElementById('e_id').value=id;document.getElementById('e_name').value=name;document.getElementById('e_price').value=price;document.getElementById('e_stock').value=stock;document.getElementById('modal').style.display='flex';}
+function closeModal(){document.getElementById('modal').style.display='none';}
+async function saveEdit(){let id=document.getElementById('e_id').value;let name=document.getElementById('e_name').value.trim();let price=document.getElementById('e_price').value;let stock=document.getElementById('e_stock').value;if(!name)return;await fetch('/api/products/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,price,stock})});location.reload();}
+</script>
+</body></html>

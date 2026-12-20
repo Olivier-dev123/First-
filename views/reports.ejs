@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><style>*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#f5f7f6;max-width:500px;margin:auto}.h{background:white;padding:14px;display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee;position:sticky;top:0}.c{background:white;border-radius:16px;margin:10px;padding:16px;border:1px solid #f1f5f9}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{font-size:10px;color:#94a3b8;letter-spacing:1px}.v{font-size:20px;font-weight:900;margin-top:4px}.btnPdf{background:#0f172a;color:white;border:none;padding:12px;border-radius:12px;width:100%;font-weight:800;margin-top:10px}</style></head><body>
+<div class="h"><a href="/" style="text-decoration:none;font-size:20px">←</a><div><b>Rapports</b><div style="font-size:11px;color:#64748b">Analyse business</div></div></div>
+
+<%
+let ca=db.sales.reduce((a,b)=>a+b.total,0);
+let marge=Math.round(ca*0.3);
+let stockVal=db.products.reduce((a,b)=>a+b.price*b.stock,0);
+let dettes=db.debts.filter(d=>d.status!='payé').reduce((a,b)=>a+b.reste,0);
+let sales7={};
+(db.sales||[]).forEach(s=>{let d=s.date||new Date().toISOString().split('T')[0];sales7[d]=(sales7[d]||0)+s.total});
+let labels=Object.keys(sales7).slice(-7);let values=labels.map(l=>sales7[l]);
+if(labels.length==0){labels=['10-01','10-02','10-03','10-04','10-05','10-06','Auj'];values=[0,0,0,0,0,0,ca];}
+%>
+
+<div class="g" style="padding:10px">
+<div class="c"><div class="k">CHIFFRE D'AFFAIRES</div><div class="v"><%= ca.toLocaleString() %> FBu</div></div>
+<div class="c"><div class="k">MARGE 30%</div><div class="v" style="color:#22c55e"><%= marge.toLocaleString() %> FBu</div></div>
+<div class="c"><div class="k">VALEUR STOCK</div><div class="v"><%= (stockVal/1000).toFixed(0) %>k</div></div>
+<div class="c" style="background:#fef2f2"><div class="k" style="color:#fca5a5">DETTES</div><div class="v" style="color:#ef4444"><%= dettes.toLocaleString() %> FBu</div></div>
+</div>
+
+<div class="c"><div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="font-size:13px">Flux 7 jours</b><span style="font-size:10px;background:#22c55e;color:white;padding:3px 8px;border-radius:10px">LIVE</span></div><canvas id="flux" height="140"></canvas></div>
+<div class="c"><b style="font-size:13px">Portefeuille Stock</b><canvas id="stock" height="160" style="margin-top:12px"></canvas></div>
+<div class="c">
+<b style="font-size:13px">Exporter</b>
+<button class="btnPdf" onclick="downloadPDF()">📄 Télécharger Rapport PDF</button>
+<button class="btnPdf" style="background:white;color:#0f172a;border:1px solid #e2e8f0" onclick="window.print()">🖨️ Imprimer</button>
+</div>
+
+<script>
+new Chart(document.getElementById('flux'),{type:'line',data:{labels:<%- JSON.stringify(labels) %>,datasets:[{data:<%- JSON.stringify(values) %>,borderColor:'#0f172a',backgroundColor:'rgba(15,23,42,0.08)',tension:0.4,fill:true,pointRadius:3}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+new Chart(document.getElementById('stock'),{type:'doughnut',data:{labels:<%- JSON.stringify(db.products.map(p=>p.name)) %>,datasets:[{data:<%- JSON.stringify(db.products.map(p=>p.stock)) %>,backgroundColor:['#0f172a','#22c55e','#3b82f6','#f59e0b','#ef4444','#8b5cf6']}]},options:{plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}}}});
+
+function downloadPDF(){
+const {jsPDF}=window.jspdf;const doc=new jsPDF();
+doc.setFontSize(16);doc.text("BUHINGA - Rapport Boutique",10,15);
+doc.setFontSize(10);doc.text("Date: "+new Date().toLocaleDateString(),10,22);
+doc.text("CA: <%= ca.toLocaleString() %> FBu",10,32);
+doc.text("Marge (30%): <%= marge.toLocaleString() %> FBu",10,38);
+doc.text("Valeur Stock: <%= stockVal.toLocaleString() %> FBu",10,44);
+doc.text("Dettes: <%= dettes.toLocaleString() %> FBu",10,50);
+doc.text("Clients: <%= db.customers.length %> | Ventes: <%= db.sales.length %> | Produits: <%= db.products.length %>",10,56);
+doc.setFontSize(12);doc.text("Detail Produits:",10,68);
+let y=74;<% db.products.forEach(p=>{ %>doc.setFontSize(9);doc.text("- <%= p.name %> : <%= p.stock %> pcs x <%= p.price %> FBu = <%= (p.stock*p.price).toLocaleString() %> FBu",10,y);y+=6;<% }) %>
+y+=4;doc.setFontSize(12);doc.text("Dettes actives:",10,y);y+=6;
+<% db.debts.filter(d=>d.status!='payé').forEach(d=>{ %>doc.setFontSize(9);doc.text("- <%= d.customer %> : <%= d.reste.toLocaleString() %> FBu (<%= d.product %>)",10,y);y+=6;<% }) %>
+doc.save("BUHINGA-Rapport-"+new Date().toISOString().split('T')[0]+".pdf");
+}
+</script>
+</body></html>
