@@ -1,1 +1,14 @@
-<h1>BUHINGA - Login</h1><% if(error){ %><p style='color:red'><%= error %></p><% } %><form method='POST' action='/login'><input name='phone' placeholder='Telephone / admin' required><br><input type='password' name='password' placeholder='Mot de passe' required><br><button>INJIRA</button></form><p><a href='/register'>Kwiyandikisha (Client)</a></p><p>Admin: admin / admin123 - hinda nyuma</p>
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body{margin:0;font-family:system-ui;background:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+.card{background:#fff;width:100%;max-width:380px;border-radius:20px;padding:28px;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.logo{font-size:32px;font-weight:900;color:#0f766e;text-align:center}
+.sub{text-align:center;color:#64748b;margin:6px 0 20px}
+input{width:100%;padding:13px 14px;margin:8px 0;border:1px solid #e2e8f0;border-radius:12px;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:14px;background:#0f766e;color:#fff;border:0;border-radius:12px;font-size:16px;font-weight:700;margin-top:10px}
+.err{background:#fee2e2;color:#991b1b;padding:10px;border-radius:10px;font-size:14px;text-align:center}
+a{color:#0f766e;text-decoration:none;font-weight:600}
+.center{text-align:center;margin-top:14px}
+</style></head><body><div class="card"><div class="logo">BUHINGA</div><div class="sub">Gestion Boutique - Injira</div>
+<% if(error){ %><div class="err"><%= error %></div><% } %>
+<form method="POST" action="/login"><input name="phone" placeholder="Téléphone / admin" required><input type="password" name="password" placeholder="Mot de passe" required><button>INJIRA →</button></form>
+<div class="center"><a href="/register">Kwiyandikisha (Client) →</a></div></div></body></html>
