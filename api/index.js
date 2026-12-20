@@ -17,7 +17,7 @@ function getDb() {
     d.debts = d.debts || [];
     return d;
   } catch (e) {
-    return { products: [], customers: [], sales: [], users: [{id:'admin1', name:'Admin', phone:'admin', password:'admin123', role:'admin', approved:true}], debts: [] };
+    return { products: [], customers: [], sales: [], users: [{id:'admin1', name:'Admin', phone:'admin', password:'nella8', role:'admin', approved:true}], debts: [] };
   }
 }
 function saveDb(d) {
