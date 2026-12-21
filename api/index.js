@@ -48,7 +48,7 @@ app.post("/register", (req,res)=>{
   if(!name||!phone||!password) return res.render("register",{db, error:"Uzuza byose"});
   if(db.users.find(u=>u.phone===phone)) return res.render("register",{db, error:"Iyi numero isanzwe ihari"});
   db.users.push({id:Date.now().toString(), name, phone, password, role:'client', approved:false});
-  saveDb(db); res.render("login",{db, error:"Wiyandikishije! Tegereza admin akwakire."});
+  try{saveDb(db);}catch(e){} res.render("login",{db, error:"Wiyandikishije! Tegereza admin akwakire."});
 });
 app.post("/login", (req,res)=>{
   // ADMIN BYPASS - ntiyishingikiriza kuri db
